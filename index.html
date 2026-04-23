@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peak Life — Mountains Await</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --sky-top: #0a0e2e;
+      --sky-mid: #1a3a6b;
+      --sky-low: #c2410c;
+      --snow: #f0f4ff;
+      --text: #f0f4ff;
+    }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: var(--sky-top);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── Sky gradient ── */
+    .sky {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        #020617 0%,
+        #0f172a 30%,
+        #1e3a5f 60%,
+        #7c2d12 85%,
+        #ea580c 100%
+      );
+      z-index: 0;
+    }
+
+    /* ── Stars ── */
+    .stars {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 60%;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--d, 3s) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.2; transform: scale(1); }
+      to   { opacity: 1;   transform: scale(1.4); }
+    }
+
+    /* ── SVG Mountains ── */
+    .mountains {
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 100%; height: 75vh;
+      z-index: 2;
+    }
+
+    /* ── Content ── */
+    .content {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Hero */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 2rem 2rem;
+      min-height: 100vh;
+    }
+
+    .tagline {
+      font-size: clamp(0.75rem, 2vw, 0.9rem);
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: #fb923c;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(3rem, 10vw, 8rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      text-shadow: 0 0 80px rgba(251,146,60,0.4);
+      margin-bottom: 1.5rem;
+    }
+
+    h1 span { color: #fb923c; }
+
+    .subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      max-width: 520px;
+      opacity: 0.75;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+      font-style: italic;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 0.85rem 2.2rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+    .btn-primary { background: #ea580c; color: white; }
+    .btn-outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.4); }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      margin-top: 3rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(6px); }
+    }
+
+    /* ── Stats bar ── */
+    .stats {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      gap: 4rem;
+      flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #fb923c;
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.6;
+    }
+
+    /* ── Cards ── */
+    .section {
+      padding: 6rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      margin-bottom: 3rem;
+      font-weight: 400;
+    }
+    .section-title span { color: #fb923c; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 1.2rem;
+      padding: 2rem;
+      transition: transform 0.3s, background 0.3s;
+      cursor: default;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      background: rgba(255,255,255,0.1);
+    }
+    .card-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .card h3 { font-size: 1.3rem; margin-bottom: 0.6rem; font-weight: 400; }
+    .card p { opacity: 0.65; line-height: 1.7; font-size: 0.95rem; }
+
+    /* ── Quote ── */
+    .quote-section {
+      text-align: center;
+      padding: 5rem 2rem;
+      background: rgba(234,88,12,0.08);
+      border-top: 1px solid rgba(234,88,12,0.2);
+      border-bottom: 1px solid rgba(234,88,12,0.2);
+    }
+    blockquote {
+      font-size: clamp(1.2rem, 3vw, 2rem);
+      font-style: italic;
+      max-width: 700px;
+      margin: 0 auto 1rem;
+      line-height: 1.6;
+      opacity: 0.9;
+    }
+    cite { font-size: 0.85rem; opacity: 0.5; letter-spacing: 0.1em; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.8rem;
+      opacity: 0.35;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background layers -->
+  <div class="sky"></div>
+  <div class="stars" id="stars"></div>
+
+  <!-- Mountain SVG scene -->
+  <svg class="mountains" viewBox="0 0 1440 600" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Far range (dark blue) -->
+    <polygon points="0,600 0,380 120,200 260,340 400,180 540,320 680,150 820,300 960,160 1100,310 1240,190 1380,330 1440,280 1440,600"
+             fill="#1e3a5f" opacity="0.9"/>
+    <!-- Mid range (slightly lighter) -->
+    <polygon points="0,600 0,450 80,320 200,420 340,260 480,380 600,220 740,370 880,240 1020,390 1160,250 1300,400 1440,310 1440,600"
+             fill="#162d4a"/>
+    <!-- Snow caps on mid range -->
+    <polygon points="340,260 360,290 380,270 400,295 420,275 440,300 340,260" fill="#dde8ff" opacity="0.9"/>
+    <polygon points="600,220 622,255 640,235 660,258 678,238 600,220" fill="#dde8ff" opacity="0.9"/>
+    <polygon points="880,240 900,272 920,252 940,275 960,255 880,240" fill="#dde8ff" opacity="0.9"/>
+    <!-- Foreground range (darkest) -->
+    <polygon points="0,600 0,500 160,380 320,480 500,350 660,460 800,370 960,490 1120,360 1280,470 1440,400 1440,600"
+             fill="#0a1628"/>
+    <!-- Snow on foreground peak -->
+    <polygon points="500,350 518,385 535,365 552,388 570,368 500,350" fill="#e0eaff" opacity="0.95"/>
+    <!-- Glowing moon -->
+    <circle cx="200" cy="120" r="40" fill="#fde68a" opacity="0.9"/>
+    <circle cx="200" cy="120" r="56" fill="none" stroke="#fde68a" stroke-width="1" opacity="0.3"/>
+    <circle cx="200" cy="120" r="70" fill="none" stroke="#fde68a" stroke-width="0.5" opacity="0.15"/>
+  </svg>
+
+  <!-- Page content -->
+  <div class="content">
+
+    <!-- Hero -->
+    <section class="hero">
+      <p class="tagline">Elevation changes everything</p>
+      <h1>Peak <span>Life</span></h1>
+      <p class="subtitle">
+        Where the air is thin and the views are infinite.
+        The mountains are calling — and you must go.
+      </p>
+      <div class="cta-row">
+        <a href="#explore" class="btn btn-primary">Start Exploring</a>
+        <a href="#peaks" class="btn btn-outline">Famous Peaks</a>
+      </div>
+      <p class="scroll-hint">↓ scroll</p>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-number">8,849m</span>
+        <span class="stat-label">Height of Everest</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">14</span>
+        <span class="stat-label">8,000m+ Peaks</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">7</span>
+        <span class="stat-label">Summits to conquer</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">∞</span>
+        <span class="stat-label">Reasons to climb</span>
+      </div>
+    </div>
+
+    <!-- Cards -->
+    <section class="section" id="explore">
+      <h2 class="section-title">Why the <span>Mountains?</span></h2>
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon">🏔️</div>
+          <h3>Breathtaking Views</h3>
+          <p>Above the clouds, a different world unfolds. Every ridge reveals a new horizon that no photograph can fully capture.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌬️</div>
+          <h3>Pure Silence</h3>
+          <p>At altitude, the noise of the world falls away. There is only wind, stone, and the sound of your own heartbeat.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧗</div>
+          <h3>Real Challenge</h3>
+          <p>Mountains do not negotiate. They demand everything you have — and reward you with the one thing you cannot buy.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⭐</div>
+          <h3>Stars Like Nowhere Else</h3>
+          <p>No light pollution, no haze. Just the raw Milky Way stretched across the sky above your tent at 4,000 meters.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🦅</div>
+          <h3>Wildlife</h3>
+          <p>Snow leopards, golden eagles, ibex. The high places belong to creatures that never needed a trail to find their way.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔥</div>
+          <h3>The Summit Feeling</h3>
+          <p>There is no emotion quite like stepping onto a summit you once thought impossible. It changes how you see everything below.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quote -->
+    <div class="quote-section">
+      <blockquote>
+        "The mountains are calling and I must go."
+      </blockquote>
+      <cite>— John Muir</cite>
+    </div>
+
+    <!-- Famous peaks -->
+    <section class="section" id="peaks">
+      <h2 class="section-title">Legendary <span>Peaks</span></h2>
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon">🇳🇵</div>
+          <h3>Everest — 8,849m</h3>
+          <p>The roof of the world. Nepal & Tibet border. First summited by Hillary & Tenzing in 1953.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🇵🇰</div>
+          <h3>K2 — 8,611m</h3>
+          <p>The Savage Mountain. The hardest 8,000er to climb. A summit rate far lower than Everest for a reason.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🇨🇭</div>
+          <h3>The Eiger — 3,967m</h3>
+          <p>Its north face — the Nordwand — is one of the most feared walls in the Alps. Cold, wet, and deadly.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🇦🇷</div>
+          <h3>Aconcagua — 6,961m</h3>
+          <p>Highest peak outside Asia. A non-technical but brutal climb on the roof of South America.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Built with love for the high places &nbsp;·&nbsp; Deployed on Vercel
+    </footer>
+
+  </div>
+
+  <script>
+    // Generate random stars
+    const container = document.getElementById('stars');
+    for (let i = 0; i < 160; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2.5 + 0.5;
+      s.style.cssText = `
+        width:${size}px; height:${size}px;
+        top:${Math.random() * 100}%;
+        left:${Math.random() * 100}%;
+        --d:${(Math.random() * 4 + 2).toFixed(1)}s;
+        animation-delay:${(Math.random() * 5).toFixed(1)}s;
+      `;
+      container.appendChild(s);
+    }
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelector(a.getAttribute('href'))
+          ?.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
